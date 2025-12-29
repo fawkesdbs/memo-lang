@@ -1,0 +1,49 @@
+start: statement+
+
+statement: report_stmt
+         | log_stmt
+         | revise_stmt
+         | purge_stmt
+
+report_stmt: REPORT IDENT "{" directive* "}"
+log_stmt: LOG IDENT "{" assignment+ "}"
+revise_stmt: REVISE IDENT "{" assignment+ where_clause "}"
+purge_stmt: PURGE IDENT "{" where_clause "}"
+
+directive: pick_stmt
+         | filter_stmt
+         | cap_stmt
+
+assignment: SET IDENT "=" value
+
+pick_stmt: PICK field_list
+field_list: IDENT ("," IDENT)*
+
+filter_stmt: FILTER condition
+condition: IDENT OP value
+
+cap_stmt: CAP NUMBER
+
+where_clause: WHERE condition
+
+value: NUMBER | STRING
+
+REPORT: "REPORT"
+LOG: "LOG"
+REVISE: "REVISE"
+PURGE: "PURGE"
+PICK: "pick"
+FILTER: "filter"
+CAP: "cap"
+SET: "set"
+WHERE: "where"
+
+OP: ">" | "<" | ">=" | "<=" | "="
+
+IDENT: /[a-zA-Z_][a-zA-Z0-9_]*/
+NUMBER: /\d+/
+STRING: ESCAPED_STRING
+
+%import common.ESCAPED_STRING
+%import common.WS
+%ignore WS
